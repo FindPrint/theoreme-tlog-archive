@@ -1,0 +1,518 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Métrique invariante du Vecteur de Tension dans l'espace nul C7/C8 (v2).
+
+Projette chaque représentant de classe C1..C6 sur son score normal calibré par
+rang contre son nul de référence :
+  - C1..C4 : référence C7 (bruit blanc par défaut, ou nul C7 déclaré) ;
+  - C5..C6 : référence C8 (IAAFT seul, spectre et marginales préservés).
+
+Améliorations statistiques et techniques v2 :
+  1. Granularité : n_null = 99 par défaut (plafond |z| ~ 2.58 au lieu de 2.14).
+  2. Rangs leave-one-out sur les tirages nuls (suppression du biais d'auto-inclusion).
+  3. Masquage aligné par bloc (C7 et C8 séparément) : préserve la correspondance
+     ligne-à-ligne des tirages lorsqu'un estimateur renvoie None.
+  4. Covariance nulle bloc-diagonale Sigma_nul = diag(Sigma_C7, Sigma_C8) :
+     élimine le bruit d'estimation inter-blocs (C7 et C8 étant tirés indépendamment).
+  5. p-valeurs de Mahalanobis leave-one-out (hors échantillon) sur le vecteur
+     complet et séparément sur les sous-espaces C7 (C1-C4) et C8 (C5-C6).
+  6. Décomposition orthogonale exacte dans la métrique de Mahalanobis
+     (espace blanchi w = Sigma^{-1/2} z) :
+       d_M(z)^2 = decalage_global_mahalanobis^2 + cisaillement_mahalanobis^2,
+     séparée explicitement de la décomposition euclidienne sur z.
+  7. Extraction ciblée par bloc (C1..C4 sur les tirages C7, C5..C6 sur les
+     tirages C8) : résultats identiques à batterie_champs(), ~150x plus rapide.
+
+Limite assumée : l'invariance monotone implique une perte d'amplitude brute
+au-delà du rang quantile (instrument descriptif, jamais verdict de régime).
+
+S'appuie directement sur Monolithe_2.17.0_Theoreme_TLog.py par import Python.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import math
+import pathlib
+import sys
+from statistics import NormalDist
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+import numpy as np
+
+_NORM = NormalDist()
+
+# Représentants canoniques par classe (un par classe, jamais moyennés en amont)
+REPRESENTANTS_C1_C6: Tuple[Tuple[str, str, str], ...] = (
+    ("C1", "score_confinement", "C7"),
+    ("C2", "Higuchi", "C7"),
+    ("C3", "TwoNN", "C7"),
+    ("C4", "lag1", "C7"),
+    ("C5", "LevinaBickel", "C8"),
+    ("C6", "SampleEn", "C8"),
+)
+
+
+def charger_monolithe(chemin: str = "Monolithe_2.17.0_Theoreme_TLog.py"):
+    """Importe dynamiquement le monolithe sans modifier son code source."""
+    p = pathlib.Path(chemin).resolve()
+    if not p.exists():
+        raise FileNotFoundError(f"Monolithe introuvable : {p}")
+    spec = importlib.util.spec_from_file_location("tlog_monolithe", str(p))
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Impossible de charger le module : {p}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _fini_ou_none(v: Any) -> Optional[float]:
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)):
+        return float(v)
+    return None
+
+
+def _safe_eval(fn: Callable[[], Any]) -> Optional[float]:
+    try:
+        return _fini_ou_none(fn())
+    except Exception:
+        return None
+
+
+def extraire_vecteur_brut(
+    mod,
+    x: np.ndarray,
+    bloc: str = "all",
+) -> Dict[str, Optional[float]]:
+    """Extrait les représentants bruts C1..C6 d'une série 1D.
+
+    Paramètre `bloc` :
+      - 'all' : extrait C1..C6 ;
+      - 'C7'  : extrait uniquement C1..C4 (évite de calculer C5..C6 inutilement) ;
+      - 'C8'  : extrait uniquement C5..C6 (évite de calculer C1..C4 inutilement).
+
+    Appelle directement les fonctions canoniques du monolithe (identiques à
+    batterie_champs()) pour éviter le calcul des ~20 estimateurs non utilisés.
+    """
+    x = np.asarray(x, dtype=float).ravel()
+    res: Dict[str, Optional[float]] = {}
+
+    if bloc in ("all", "C7"):
+        c1 = mod.c1_confinement(x)
+        c4 = mod.c4_ralentissement(x)
+        m1 = _fini_ou_none(c1.get("moins_log_ratio_ecart_type"))
+        m2 = _fini_ou_none(c1.get("moins_log_ratio_etendue"))
+        res["C1"] = 0.5 * (m1 + m2) if (m1 is not None and m2 is not None) else None
+        if hasattr(mod, "higuchi_fd") and hasattr(mod, "two_nn_series"):
+            res["C2"] = _safe_eval(lambda: mod.higuchi_fd(x))
+            res["C3"] = _safe_eval(lambda: mod.two_nn_series(x))
+        else:
+            batt = mod.batterie_champs(x)
+            res["C2"] = _fini_ou_none(batt.get("Higuchi"))
+            res["C3"] = _fini_ou_none(batt.get("TwoNN"))
+        res["C4"] = _fini_ou_none(c4.get("lag1"))
+
+    if bloc in ("all", "C8"):
+        if hasattr(mod, "levina_bickel_series") and hasattr(mod, "sample_entropy"):
+            res["C5"] = _safe_eval(lambda: mod.levina_bickel_series(x))
+            res["C6"] = _safe_eval(lambda: mod.sample_entropy(x))
+        else:
+            batt = mod.batterie_champs(x)
+            res["C5"] = _fini_ou_none(batt.get("LevinaBickel"))
+            res["C6"] = _fini_ou_none(batt.get("SampleEn"))
+
+    return res
+
+
+def _score_normal_rang(val: float, refs: np.ndarray) -> float:
+    """Projection invariante monotone z = Phi^{-1}(F_hat(val)) (lissage de Blom)."""
+    n = len(refs)
+    rang = float(np.sum(refs < val) + 0.5 * np.sum(refs == val))
+    p = (rang + 0.5) / (n + 1.0)
+    p = min(max(p, 1.0 / (2.0 * (n + 1.0))), 1.0 - 1.0 / (2.0 * (n + 1.0)))
+    return float(_NORM.inv_cdf(p))
+
+
+def _scores_normaux_rang_loo(vals_null: np.ndarray) -> np.ndarray:
+    """Scores normaux leave-one-out des tirages nuls (sans auto-inclusion).
+
+    Chaque tirage nul j est classé contre les (n - 1) autres tirages nuls.
+    """
+    n = len(vals_null)
+    if n < 2:
+        return np.zeros(n, dtype=float)
+    z = np.empty(n, dtype=float)
+    lo = 1.0 / (2.0 * n)
+    hi = 1.0 - lo
+    for j in range(n):
+        v = float(vals_null[j])
+        n_lt = float(np.sum(vals_null < v))
+        n_eq = float(np.sum(vals_null == v) - 1)
+        rang = n_lt + 0.5 * max(0.0, n_eq)
+        # n_eff = n - 1  =>  n_eff + 1 = n
+        p = min(max((rang + 0.5) / float(n), lo), hi)
+        z[j] = _NORM.inv_cdf(p)
+    return z
+
+
+def _matrice_covariance_regularisee(
+    Z_block: np.ndarray,
+    shrinkage: float = 0.20,
+) -> np.ndarray:
+    """Covariance empirique sur un bloc nul, rétractée vers I pour inversibilité."""
+    k = Z_block.shape[1]
+    if k == 0:
+        return np.zeros((0, 0), dtype=float)
+    if Z_block.shape[0] <= k + 1:
+        return np.eye(k, dtype=float)
+    cov = np.cov(Z_block, rowvar=False, ddof=1)
+    if cov.ndim == 0:
+        cov = np.array([[float(cov)]], dtype=float)
+    lam = float(np.clip(shrinkage, 0.0, 1.0))
+    return (1.0 - lam) * cov + lam * np.eye(k, dtype=float)
+
+
+def _distances_mahalanobis_loo(
+    Z_block: np.ndarray,
+    shrinkage: float = 0.20,
+) -> np.ndarray:
+    """Distances de Mahalanobis leave-one-out des tirages nuls d'un bloc.
+
+    Pour chaque ligne i, Sigma^{(-i)} est estimée sans la ligne i, éliminant
+    le biais optimiste (rétrécissement in-sample) sur p_empirique_mahalanobis.
+    """
+    m, k = Z_block.shape
+    if m == 0 or k == 0:
+        return np.zeros(0, dtype=float)
+    d_loo = np.empty(m, dtype=float)
+    for i in range(m):
+        Z_minus = np.delete(Z_block, i, axis=0)
+        sig_i = _matrice_covariance_regularisee(Z_minus, shrinkage=shrinkage)
+        sig_i_inv = np.linalg.inv(sig_i)
+        zi = Z_block[i]
+        d_loo[i] = math.sqrt(max(0.0, float(zi @ sig_i_inv @ zi)))
+    return d_loo
+
+
+def _calibrer_bloc_nul(
+    specs_bloc: List[Tuple[str, str, str]],
+    brut: Dict[str, Optional[float]],
+    tirages_bloc: List[Dict[str, Optional[float]]],
+    ref_label: str,
+    n_null: int,
+    shrinkage: float,
+) -> Tuple[List[str], np.ndarray, np.ndarray, np.ndarray, np.ndarray, Dict[str, Any]]:
+    """Calibre un bloc nul (C7 ou C8) avec masquage aligné et LOO.
+
+    Retourne (classes_actives, z_obs, Z_null_aligne, sigma_bloc, d_loo_null, details).
+    """
+    min_valid = max(8, int(n_null) // 2)
+    details: Dict[str, Any] = {}
+    candidates: List[Tuple[str, str, str]] = []
+
+    for cls, champ, ref_fam in specs_bloc:
+        val_obs = brut.get(cls)
+        n_ok_cls = sum(1 for t in tirages_bloc if t.get(cls) is not None)
+        if val_obs is None or n_ok_cls < min_valid:
+            details[cls] = {
+                "champ": champ,
+                "reference_nulle": f"{ref_fam}:{ref_label}",
+                "brut": val_obs,
+                "z_invariant": None,
+                "n_nuls_valides": int(n_ok_cls),
+                "statut": "NON_EVALUABLE",
+            }
+        else:
+            candidates.append((cls, champ, ref_fam))
+
+    if not candidates:
+        return [], np.zeros(0), np.zeros((0, 0)), np.zeros((0, 0)), np.zeros(0), details
+
+    # Masquage aligné : conserver les tirages où TOUTES les classes actives du bloc sont finies
+    valid_indices = [
+        i for i, t in enumerate(tirages_bloc)
+        if all(t.get(cls) is not None for cls, _, _ in candidates)
+    ]
+
+    # Si l'intersection stricte est trop petite, retirer itérativement la classe la plus lacunaire
+    while len(valid_indices) < min_valid and len(candidates) > 1:
+        pire = min(
+            candidates,
+            key=lambda item: sum(1 for t in tirages_bloc if t.get(item[0]) is not None),
+        )
+        candidates.remove(pire)
+        cls_p, champ_p, ref_p = pire
+        details[cls_p] = {
+            "champ": champ_p,
+            "reference_nulle": f"{ref_p}:{ref_label}",
+            "brut": brut.get(cls_p),
+            "z_invariant": None,
+            "n_nuls_valides": sum(1 for t in tirages_bloc if t.get(cls_p) is not None),
+            "statut": "NON_EVALUABLE_ALIGNEMENT",
+        }
+        valid_indices = [
+            i for i, t in enumerate(tirages_bloc)
+            if all(t.get(cls) is not None for cls, _, _ in candidates)
+        ]
+
+    if len(valid_indices) < min_valid:
+        for cls, champ, ref_fam in candidates:
+            details[cls] = {
+                "champ": champ,
+                "reference_nulle": f"{ref_fam}:{ref_label}",
+                "brut": brut.get(cls),
+                "z_invariant": None,
+                "n_nuls_valides": int(len(valid_indices)),
+                "statut": "NON_EVALUABLE",
+            }
+        return [], np.zeros(0), np.zeros((0, 0)), np.zeros((0, 0)), np.zeros(0), details
+
+    classes_actives: List[str] = []
+    z_obs_list: List[float] = []
+    z_cols: List[np.ndarray] = []
+
+    for cls, champ, ref_fam in candidates:
+        val_obs = float(brut[cls])  # type: ignore[arg-type]
+        vals_null = np.array(
+            [float(tirages_bloc[i][cls]) for i in valid_indices],  # type: ignore[arg-type]
+            dtype=float,
+        )
+        z_val = _score_normal_rang(val_obs, vals_null)
+        z_col = _scores_normaux_rang_loo(vals_null)
+        classes_actives.append(cls)
+        z_obs_list.append(z_val)
+        z_cols.append(z_col)
+        details[cls] = {
+            "champ": champ,
+            "reference_nulle": f"{ref_fam}:{ref_label}",
+            "brut": val_obs,
+            "z_invariant": z_val,
+            "n_nuls_alignes": int(len(valid_indices)),
+            "statut": "CALIBRE",
+        }
+
+    z_obs = np.asarray(z_obs_list, dtype=float)
+    Z_null = np.column_stack(z_cols)
+    sigma_bloc = _matrice_covariance_regularisee(Z_null, shrinkage=shrinkage)
+    d_loo_null = _distances_mahalanobis_loo(Z_null, shrinkage=shrinkage)
+    return classes_actives, z_obs, Z_null, sigma_bloc, d_loo_null, details
+
+
+def vecteur_tension_invariant(
+    mod,
+    x: np.ndarray,
+    n_null: int = 99,
+    null_c7: str = "blanc",
+    shrinkage: float = 0.20,
+    seed: int = 0,
+) -> Dict[str, Any]:
+    """Calcule le Vecteur de Tension calibré dans l'espace nul C7/C8 (v2).
+
+    Paramètres
+    ----------
+    mod : module Monolithe_2.17.0_Theoreme_TLog chargé
+    x : série 1D finie (>= 40 points)
+    n_null : nombre de tirages par famille nulle (défaut 99, minimum 10)
+    null_c7 : nul de référence pour C1-C4 ('blanc', 'fbm_h05', 'blocs', 'residus')
+    shrinkage : coefficient de régularisation de Sigma_nul vers I
+    seed : graine déterministe
+    """
+    x = np.asarray(x, dtype=float).ravel()
+    if len(x) < 40 or not np.isfinite(x).all():
+        raise ValueError("Série 1D finie >= 40 points requise.")
+    if n_null < 10:
+        raise ValueError("n_null >= 10 requis pour calibrer l'espace nul.")
+
+    brut = extraire_vecteur_brut(mod, x, bloc="all")
+    rng_c7 = np.random.default_rng(int(seed) + 101)
+    rng_c8 = np.random.default_rng(int(seed) + 202)
+
+    tirages_c7 = [
+        extraire_vecteur_brut(mod, mod.serie_nulle(x, null_c7, rng_c7), bloc="C7")
+        for _ in range(int(n_null))
+    ]
+    tirages_c8 = [
+        extraire_vecteur_brut(mod, mod.serie_nulle(x, "iaaft", rng_c8), bloc="C8")
+        for _ in range(int(n_null))
+    ]
+
+    specs_c7 = [s for s in REPRESENTANTS_C1_C6 if s[2] == "C7"]
+    specs_c8 = [s for s in REPRESENTANTS_C1_C6 if s[2] == "C8"]
+
+    cls_c7, z_c7, _, sig_c7, d_loo_c7, det_c7 = _calibrer_bloc_nul(
+        specs_c7, brut, tirages_c7, null_c7, int(n_null), shrinkage
+    )
+    cls_c8, z_c8, _, sig_c8, d_loo_c8, det_c8 = _calibrer_bloc_nul(
+        specs_c8, brut, tirages_c8, "iaaft", int(n_null), shrinkage
+    )
+
+    detail_classes: Dict[str, Any] = {}
+    for cls, _, _ in REPRESENTANTS_C1_C6:
+        if cls in det_c7:
+            detail_classes[cls] = det_c7[cls]
+        elif cls in det_c8:
+            detail_classes[cls] = det_c8[cls]
+
+    classes_actives = cls_c7 + cls_c8
+    if len(classes_actives) < 2:
+        return {
+            "statut": "NON_EVALUABLE",
+            "raison": "Moins de 2 classes calibrables dans l'espace nul.",
+            "detail_classes": detail_classes,
+            "verdict_regime": None,
+        }
+
+    # Assemblage bloc-diagonal Sigma_nul = diag(Sigma_C7, Sigma_C8)
+    k_c7, k_c8 = len(cls_c7), len(cls_c8)
+    k = k_c7 + k_c8
+    z_vec = np.concatenate([z_c7, z_c8])
+    sigma = np.zeros((k, k), dtype=float)
+    if k_c7 > 0:
+        sigma[:k_c7, :k_c7] = sig_c7
+    if k_c8 > 0:
+        sigma[k_c7:, k_c7:] = sig_c8
+    sigma_inv = np.linalg.inv(sigma)
+
+    # Sous-espace C7 (C1-C4)
+    d_mahal_c7: Optional[float] = None
+    p_mahal_c7: Optional[float] = None
+    norme_c7: Optional[float] = None
+    if k_c7 > 0:
+        sig_c7_inv = np.linalg.inv(sig_c7)
+        d_mahal_c7 = float(math.sqrt(max(0.0, float(z_c7 @ sig_c7_inv @ z_c7))))
+        p_mahal_c7 = float((1 + np.sum(d_loo_c7 >= d_mahal_c7)) / (1 + len(d_loo_c7)))
+        norme_c7 = float(np.linalg.norm(z_c7))
+
+    # Sous-espace C8 (C5-C6)
+    d_mahal_c8: Optional[float] = None
+    p_mahal_c8: Optional[float] = None
+    norme_c8: Optional[float] = None
+    if k_c8 > 0:
+        sig_c8_inv = np.linalg.inv(sig_c8)
+        d_mahal_c8 = float(math.sqrt(max(0.0, float(z_c8 @ sig_c8_inv @ z_c8))))
+        p_mahal_c8 = float((1 + np.sum(d_loo_c8 >= d_mahal_c8)) / (1 + len(d_loo_c8)))
+        norme_c8 = float(np.linalg.norm(z_c8))
+
+    # Distance de Mahalanobis globale (exactement sqrt(d_C7^2 + d_C8^2) par bloc-diagonalité)
+    d_mahal = float(math.sqrt(max(0.0, float(z_vec @ sigma_inv @ z_vec))))
+    if k_c7 > 0 and k_c8 > 0:
+        m_pair = min(len(d_loo_c7), len(d_loo_c8))
+        d_loo_full = np.sqrt(d_loo_c7[:m_pair] ** 2 + d_loo_c8[:m_pair] ** 2)
+    elif k_c7 > 0:
+        d_loo_full = d_loo_c7
+    else:
+        d_loo_full = d_loo_c8
+    p_mahal = float((1 + np.sum(d_loo_full >= d_mahal)) / (1 + len(d_loo_full)))
+
+    # 1. Décomposition orthogonale EXACTE dans la métrique de Mahalanobis
+    #    <u, v>_{Sigma^{-1}} = u^T Sigma^{-1} v ; projection sur le vecteur 1 :
+    #    z_par = ((1^T Sigma^{-1} z) / (1^T Sigma^{-1} 1)) * 1
+    #    d_M(z)^2 = d_M(z_par)^2 + d_M(z - z_par)^2
+    ones = np.ones(k, dtype=float)
+    s_inv_1 = sigma_inv @ ones
+    denom_1 = float(ones @ s_inv_1)
+    alpha_proj = float(ones @ (sigma_inv @ z_vec)) / denom_1 if denom_1 > 1e-12 else 0.0
+    z_par = alpha_proj * ones
+    z_perp = z_vec - z_par
+    decalage_mahal = float(math.sqrt(max(0.0, float(z_par @ sigma_inv @ z_par))))
+    cisaillement_mahal = float(math.sqrt(max(0.0, float(z_perp @ sigma_inv @ z_perp))))
+    ratio_cisaillement_mahal = (
+        float(cisaillement_mahal / d_mahal) if d_mahal > 1e-12 else 0.0
+    )
+
+    # 2. Décomposition euclidienne sur les coordonnées z (explicitement distinguée)
+    norme_l2 = float(np.linalg.norm(z_vec))
+    decalage_eucl = float(abs(np.mean(z_vec)) * math.sqrt(k))
+    cisaillement_eucl = float(math.sqrt(max(0.0, norme_l2 ** 2 - decalage_eucl ** 2)))
+    ratio_cisaillement_eucl = (
+        float(cisaillement_eucl / norme_l2) if norme_l2 > 1e-12 else 0.0
+    )
+
+    return {
+        "statut": "CALIBRE_ESPACE_NUL_V2",
+        "parametres": {
+            "n_null": int(n_null),
+            "null_c7": null_c7,
+            "null_c8": "iaaft",
+            "shrinkage": float(shrinkage),
+            "seed": int(seed),
+            "structure_covariance": "bloc_diagonale_C7_C8",
+            "rangs_nuls": "leave_one_out",
+            "p_mahalanobis": "leave_one_out",
+        },
+        "classes_actives": classes_actives,
+        "detail_classes": detail_classes,
+        "geometrie_invariante": {
+            "distance_mahalanobis": d_mahal,
+            "p_empirique_mahalanobis_loo": p_mahal,
+            "decalage_global_mahalanobis": decalage_mahal,
+            "cisaillement_mahalanobis": cisaillement_mahal,
+            "ratio_cisaillement_mahalanobis": ratio_cisaillement_mahal,
+            "distance_mahalanobis_C7_C1aC4": d_mahal_c7,
+            "p_empirique_mahalanobis_C7_loo": p_mahal_c7,
+            "distance_mahalanobis_C8_C5aC6": d_mahal_c8,
+            "p_empirique_mahalanobis_C8_loo": p_mahal_c8,
+            "norme_l2_calibree": norme_l2,
+            "decalage_global_euclidien": decalage_eucl,
+            "cisaillement_euclidien": cisaillement_eucl,
+            "ratio_cisaillement_euclidien": ratio_cisaillement_eucl,
+            "norme_sous_espace_C7_C1aC4": norme_c7,
+            "norme_sous_espace_C8_C5aC6": norme_c8,
+            "conditionnement_sigma_nul": float(np.linalg.cond(sigma)),
+        },
+        "verdict_regime": None,
+        "note": (
+            "Coordonnées sans dimension z_i = Phi^{-1}(F_nul(x_i)), invariantes par "
+            "transformation monotone (au prix d'une perte d'amplitude brute au-delà du "
+            "rang quantile) ; covariance bloc-diagonale diag(Sigma_C7, Sigma_C8), "
+            "rangs et p-valeurs de Mahalanobis leave-one-out ; descriptif seulement, "
+            "jamais verdict de régime."
+        ),
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        description="Métrique invariante du Vecteur de Tension (espace nul C7/C8, v2)"
+    )
+    ap.add_argument("--monolithe", default="Monolithe_2.17.0_Theoreme_TLog.py")
+    ap.add_argument("--input", required=True, help="CSV contenant la série")
+    ap.add_argument("--column", help="Colonne à analyser")
+    ap.add_argument("--n-null", type=int, default=99)
+    ap.add_argument(
+        "--null-c7",
+        default="blanc",
+        choices=("blanc", "fbm_h05", "blocs", "residus"),
+    )
+    ap.add_argument("--shrinkage", type=float, default=0.20)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--output")
+    q = ap.parse_args()
+
+    mod = charger_monolithe(q.monolithe)
+    header, mat = mod.charger_tableau(q.input)
+    col = q.column or (
+        header[1] if len(header) > 1 and header[0] in ("t", "step", "index") else header[0]
+    )
+    x = mat[:, header.index(col)]
+    res = vecteur_tension_invariant(
+        mod,
+        x,
+        n_null=q.n_null,
+        null_c7=q.null_c7,
+        shrinkage=q.shrinkage,
+        seed=q.seed,
+    )
+    res["source"] = q.input
+    res["colonne"] = col
+    texte = json.dumps(mod.nettoyer_json(res), ensure_ascii=False, indent=2) + "\n"
+    if q.output:
+        pathlib.Path(q.output).write_text(texte, encoding="utf-8")
+    else:
+        sys.stdout.write(texte)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

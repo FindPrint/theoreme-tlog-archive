@@ -1,0 +1,8 @@
+# Preserve byte-exact integrity of all archived original files across Windows/macOS/Linux
+archive_contenu/** -text
+* text=auto eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+*.py text eol=lf
+*.cff text eol=lf

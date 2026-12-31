@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "Théorème T_log — Archive historique intacte et audit d'intégrité (v2.20.0)"
+message: "If you cite this archive or its methodological notes, please cite this metadata."
+type: dataset
+authors:
+  - alias: "FindPrint"
+repository-code: "https://github.com/FindPrint/theoreme-tlog-archive"
+url: "https://github.com/FindPrint/theoreme-tlog-archive"
+version: "2.20.0"
+date-released: "2026-12-31"
+keywords:
+  - T_log
+  - time-series
+  - dynamical-systems
+  - reproducibility
+  - sha256-audit

@@ -1,0 +1,667 @@
+{
+  "mode": "comparatif_apparie_cote_a_cote",
+  "parametres": {
+    "n_points": 300,
+    "n_replicates": 100,
+    "n_null": 99,
+    "alpha": 0.05,
+    "polarite_a_priori": "C1:+1, C2:-1, C3:-1, C4:+1, C5:-1, C6:-1, C6_vol:+1",
+    "champ_volatilite_c8": "lag1(|x - mean(x)|) contre IAAFT",
+    "regle_principale": "p_empirique_mahalanobis_sous_espace_loo <= alpha",
+    "regle_secondaire": "max(|z|) >= seuil_sidak(k, alpha)",
+    "seed": 20261231
+  },
+  "comparaison_cote_a_cote": {
+    "statut_canonique_6": "SEPARATION_C7_C8_PARTIELLE",
+    "statut_volatilite_c8_7": "SEPARATION_C7_C8_CONFIRMEE_DETERMINISTE_SEULEMENT",
+    "fp_lineaire_stationnaire_canonique_6": 0.056666666666666664,
+    "fp_lineaire_stationnaire_volatilite_7": 0.07,
+    "tp_deterministe_canonique_6": 0.69,
+    "tp_deterministe_volatilite_7": 0.7566666666666667,
+    "tp_stochastique_canonique_6": 0.17,
+    "tp_stochastique_volatilite_7": 0.34,
+    "tp_global_canonique_6": 0.482,
+    "tp_global_volatilite_7": 0.59,
+    "par_famille": {
+      "lin_AR1_phi085": {
+        "nature": "lineaire_stationnaire",
+        "C8_canonique_6": 0.06,
+        "IC95_canonique_6": [
+          0.027786123963188192,
+          0.1247681544589592
+        ],
+        "C8_volatilite_7": 0.1,
+        "IC95_volatilite_7": [
+          0.0552291370606751,
+          0.17436566150491345
+        ],
+        "delta_C8_vol_moins_canon": 0.04000000000000001
+      },
+      "lin_ARMA11": {
+        "nature": "lineaire_stationnaire",
+        "C8_canonique_6": 0.05,
+        "IC95_canonique_6": [
+          0.02154367915436796,
+          0.11175046923191913
+        ],
+        "C8_volatilite_7": 0.07,
+        "IC95_volatilite_7": [
+          0.03431926106727268,
+          0.137495147390735
+        ],
+        "delta_C8_vol_moins_canon": 0.020000000000000004
+      },
+      "lin_bruit_rose": {
+        "nature": "lineaire_stationnaire",
+        "C8_canonique_6": 0.06,
+        "IC95_canonique_6": [
+          0.027786123963188192,
+          0.1247681544589592
+        ],
+        "C8_volatilite_7": 0.04,
+        "IC95_volatilite_7": [
+          0.01566330399154762,
+          0.0983707143588792
+        ],
+        "delta_C8_vol_moins_canon": -0.019999999999999997
+      },
+      "lin_fBm_H05_nonstat": {
+        "nature": "lineaire_non_stationnaire",
+        "C8_canonique_6": 0.2,
+        "IC95_canonique_6": [
+          0.13336693333103253,
+          0.28882916559315885
+        ],
+        "C8_volatilite_7": 0.57,
+        "IC95_volatilite_7": [
+          0.47215389549212305,
+          0.6626670147588988
+        ],
+        "delta_C8_vol_moins_canon": 0.36999999999999994
+      },
+      "nonlin_logistique_r4": {
+        "nature": "non_lineaire_deterministe",
+        "C8_canonique_6": 1.0,
+        "IC95_canonique_6": [
+          0.9630065017930143,
+          1.0
+        ],
+        "C8_volatilite_7": 1.0,
+        "IC95_volatilite_7": [
+          0.9630065017930143,
+          1.0
+        ],
+        "delta_C8_vol_moins_canon": 0.0
+      },
+      "nonlin_henon": {
+        "nature": "non_lineaire_deterministe",
+        "C8_canonique_6": 1.0,
+        "IC95_canonique_6": [
+          0.9630065017930143,
+          1.0
+        ],
+        "C8_volatilite_7": 1.0,
+        "IC95_volatilite_7": [
+          0.9630065017930143,
+          1.0
+        ],
+        "delta_C8_vol_moins_canon": 0.0
+      },
+      "nonlin_phase_cubique": {
+        "nature": "non_lineaire_deterministe",
+        "C8_canonique_6": 0.07,
+        "IC95_canonique_6": [
+          0.03431926106727268,
+          0.137495147390735
+        ],
+        "C8_volatilite_7": 0.27,
+        "IC95_volatilite_7": [
+          0.1926958414957634,
+          0.36432116767944994
+        ],
+        "delta_C8_vol_moins_canon": 0.2
+      },
+      "nonlin_stoch_GARCH11": {
+        "nature": "non_lineaire_stochastique",
+        "C8_canonique_6": 0.27,
+        "IC95_canonique_6": [
+          0.1926958414957634,
+          0.36432116767944994
+        ],
+        "C8_volatilite_7": 0.53,
+        "IC95_volatilite_7": [
+          0.4328885697009936,
+          0.6248918204065872
+        ],
+        "delta_C8_vol_moins_canon": 0.26
+      },
+      "nonlin_stoch_SETAR": {
+        "nature": "non_lineaire_stochastique",
+        "C8_canonique_6": 0.07,
+        "IC95_canonique_6": [
+          0.03431926106727268,
+          0.137495147390735
+        ],
+        "C8_volatilite_7": 0.15,
+        "IC95_volatilite_7": [
+          0.09305985283656631,
+          0.23283559590832364
+        ],
+        "delta_C8_vol_moins_canon": 0.07999999999999999
+      }
+    }
+  },
+  "canonique_6": {
+    "configuration": "canonique_6",
+    "statut": "SEPARATION_C7_C8_PARTIELLE",
+    "puissance_suffisante_ge_100": true,
+    "synthese": {
+      "taux_detection_C7_lineaire_stationnaire": 0.9466666666666667,
+      "ic95_wilson_C7_lineaire_stationnaire": [
+        0.9151308582251686,
+        0.9669080874809034
+      ],
+      "taux_faux_positifs_C8_lineaire_stationnaire": 0.056666666666666664,
+      "ic95_wilson_fp_lineaire_stationnaire": [
+        0.03567747646328951,
+        0.08886595802247463
+      ],
+      "taux_decrochage_C8_lineaire_non_stationnaire_fBm": 0.2,
+      "ic95_wilson_lineaire_non_stationnaire": [
+        0.13336693333103253,
+        0.28882916559315885
+      ],
+      "taux_detection_C8_non_lineaire_deterministe": 0.69,
+      "ic95_wilson_tp_deterministe": [
+        0.6355391960366674,
+        0.739656474898005
+      ],
+      "taux_detection_C8_non_lineaire_stochastique": 0.17,
+      "ic95_wilson_tp_stochastique": [
+        0.12427907912586969,
+        0.22815883628312625
+      ],
+      "taux_detection_C8_non_lineaire_global": 0.482,
+      "ic95_wilson_tp_global": [
+        0.4385065876245351,
+        0.5257678886320809
+      ],
+      "ecart_separation_C8_global": 0.42533333333333334
+    },
+    "par_famille": {
+      "lin_AR1_phi085": {
+        "nature": "lineaire_stationnaire",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 99,
+        "k_c8_mahal": 6,
+        "taux_decrochage_C7_mahal_loo": 0.99,
+        "ic95_wilson_C7": [
+          0.9455138038212946,
+          0.9982325679358593
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.06,
+        "ic95_wilson_C8": [
+          0.027786123963188192,
+          0.1247681544589592
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.04,
+        "d_mahal_C7_mediane": 3.9851438822138197,
+        "d_mahal_C8_mediane": 1.3888250466863337,
+        "decalage_global_mahal_median": 2.1979037020272707,
+        "ratio_cisaillement_mahal_median": 0.8421875444871901
+      },
+      "lin_ARMA11": {
+        "nature": "lineaire_stationnaire",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 98,
+        "k_c8_mahal": 5,
+        "taux_decrochage_C7_mahal_loo": 0.98,
+        "ic95_wilson_C7": [
+          0.929988209271456,
+          0.9944980324498376
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.05,
+        "ic95_wilson_C8": [
+          0.02154367915436796,
+          0.11175046923191913
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.05,
+        "d_mahal_C7_mediane": 4.021369380461804,
+        "d_mahal_C8_mediane": 1.3097320881101815,
+        "decalage_global_mahal_median": 2.480574422949264,
+        "ratio_cisaillement_mahal_median": 0.7983730425791202
+      },
+      "lin_bruit_rose": {
+        "nature": "lineaire_stationnaire",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 87,
+        "k_c8_mahal": 6,
+        "taux_decrochage_C7_mahal_loo": 0.87,
+        "ic95_wilson_C7": [
+          0.7901964855992357,
+          0.9224283257275948
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.06,
+        "ic95_wilson_C8": [
+          0.027786123963188192,
+          0.1247681544589592
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.04,
+        "d_mahal_C7_mediane": 3.486731355196102,
+        "d_mahal_C8_mediane": 1.049033240958952,
+        "decalage_global_mahal_median": 1.7895975312818668,
+        "ratio_cisaillement_mahal_median": 0.8713106391900347
+      },
+      "lin_fBm_H05_nonstat": {
+        "nature": "lineaire_non_stationnaire",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 100,
+        "k_c8_mahal": 20,
+        "taux_decrochage_C7_mahal_loo": 1.0,
+        "ic95_wilson_C7": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.2,
+        "ic95_wilson_C8": [
+          0.13336693333103253,
+          0.28882916559315885
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.22,
+        "d_mahal_C7_mediane": 4.634152873342067,
+        "d_mahal_C8_mediane": 1.6113268142520232,
+        "decalage_global_mahal_median": 2.8402637535310635,
+        "ratio_cisaillement_mahal_median": 0.819212617641509
+      },
+      "nonlin_logistique_r4": {
+        "nature": "non_lineaire_deterministe",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 30,
+        "k_c8_mahal": 100,
+        "taux_decrochage_C7_mahal_loo": 0.3,
+        "ic95_wilson_C7": [
+          0.2189488529493276,
+          0.3958485463334666
+        ],
+        "taux_decrochage_C8_mahal_loo": 1.0,
+        "ic95_wilson_C8": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 1.0,
+        "d_mahal_C7_mediane": 2.888140415252951,
+        "d_mahal_C8_mediane": 3.6191418110951976,
+        "decalage_global_mahal_median": 3.2249692292779235,
+        "ratio_cisaillement_mahal_median": 0.7175092295944286
+      },
+      "nonlin_henon": {
+        "nature": "non_lineaire_deterministe",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 100,
+        "k_c8_mahal": 100,
+        "taux_decrochage_C7_mahal_loo": 1.0,
+        "ic95_wilson_C7": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C8_mahal_loo": 1.0,
+        "ic95_wilson_C8": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 1.0,
+        "d_mahal_C7_mediane": 4.012203861372847,
+        "d_mahal_C8_mediane": 3.5589738317656177,
+        "decalage_global_mahal_median": 1.6330448284312564,
+        "ratio_cisaillement_mahal_median": 0.953724242868021
+      },
+      "nonlin_phase_cubique": {
+        "nature": "non_lineaire_deterministe",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 100,
+        "k_c8_mahal": 7,
+        "taux_decrochage_C7_mahal_loo": 1.0,
+        "ic95_wilson_C7": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.07,
+        "ic95_wilson_C8": [
+          0.03431926106727268,
+          0.137495147390735
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.06,
+        "d_mahal_C7_mediane": 4.0714995023550555,
+        "d_mahal_C8_mediane": 1.511049444440552,
+        "decalage_global_mahal_median": 3.4892317197856038,
+        "ratio_cisaillement_mahal_median": 0.5955426768781094
+      },
+      "nonlin_stoch_GARCH11": {
+        "nature": "non_lineaire_stochastique",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 39,
+        "k_c8_mahal": 27,
+        "taux_decrochage_C7_mahal_loo": 0.39,
+        "ic95_wilson_C7": [
+          0.3001687400639441,
+          0.4879698295415926
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.27,
+        "ic95_wilson_C8": [
+          0.1926958414957634,
+          0.36432116767944994
+        ],
+        "taux_decrochage_C7_sidak_z": 0.51,
+        "taux_decrochage_C8_sidak_z": 0.28,
+        "d_mahal_C7_mediane": 2.9179212175466205,
+        "d_mahal_C8_mediane": 1.8891152859089893,
+        "decalage_global_mahal_median": 0.8274565960800868,
+        "ratio_cisaillement_mahal_median": 0.9736381515818191
+      },
+      "nonlin_stoch_SETAR": {
+        "nature": "non_lineaire_stochastique",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 86,
+        "k_c8_mahal": 7,
+        "taux_decrochage_C7_mahal_loo": 0.86,
+        "ic95_wilson_C7": [
+          0.7786281178903616,
+          0.9147365634006086
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.07,
+        "ic95_wilson_C8": [
+          0.03431926106727268,
+          0.137495147390735
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.05,
+        "d_mahal_C7_mediane": 3.3940514375650865,
+        "d_mahal_C8_mediane": 1.373101445966372,
+        "decalage_global_mahal_median": 1.901128935141824,
+        "ratio_cisaillement_mahal_median": 0.8453393602653887
+      }
+    }
+  },
+  "volatilite_c8_7": {
+    "configuration": "volatilite_c8_7",
+    "statut": "SEPARATION_C7_C8_CONFIRMEE_DETERMINISTE_SEULEMENT",
+    "puissance_suffisante_ge_100": true,
+    "synthese": {
+      "taux_detection_C7_lineaire_stationnaire": 0.9466666666666667,
+      "ic95_wilson_C7_lineaire_stationnaire": [
+        0.9151308582251686,
+        0.9669080874809034
+      ],
+      "taux_faux_positifs_C8_lineaire_stationnaire": 0.07,
+      "ic95_wilson_fp_lineaire_stationnaire": [
+        0.046236944827176336,
+        0.10463601042593323
+      ],
+      "taux_decrochage_C8_lineaire_non_stationnaire_fBm": 0.57,
+      "ic95_wilson_lineaire_non_stationnaire": [
+        0.47215389549212305,
+        0.6626670147588988
+      ],
+      "taux_detection_C8_non_lineaire_deterministe": 0.7566666666666667,
+      "ic95_wilson_tp_deterministe": [
+        0.7050648160221181,
+        0.8017784587492817
+      ],
+      "taux_detection_C8_non_lineaire_stochastique": 0.34,
+      "ic95_wilson_tp_stochastique": [
+        0.27791545970908793,
+        0.4081150447316374
+      ],
+      "taux_detection_C8_non_lineaire_global": 0.59,
+      "ic95_wilson_tp_global": [
+        0.5463626881245969,
+        0.6322649305923236
+      ],
+      "ecart_separation_C8_global": 0.52
+    },
+    "par_famille": {
+      "lin_AR1_phi085": {
+        "nature": "lineaire_stationnaire",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 99,
+        "k_c8_mahal": 10,
+        "taux_decrochage_C7_mahal_loo": 0.99,
+        "ic95_wilson_C7": [
+          0.9455138038212946,
+          0.9982325679358593
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.1,
+        "ic95_wilson_C8": [
+          0.0552291370606751,
+          0.17436566150491345
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.16,
+        "d_mahal_C7_mediane": 3.9851438822138197,
+        "d_mahal_C8_mediane": 1.8916539336408298,
+        "decalage_global_mahal_median": 2.15888896468275,
+        "ratio_cisaillement_mahal_median": 0.8531830267291358
+      },
+      "lin_ARMA11": {
+        "nature": "lineaire_stationnaire",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 98,
+        "k_c8_mahal": 7,
+        "taux_decrochage_C7_mahal_loo": 0.98,
+        "ic95_wilson_C7": [
+          0.929988209271456,
+          0.9944980324498376
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.07,
+        "ic95_wilson_C8": [
+          0.03431926106727268,
+          0.137495147390735
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.06,
+        "d_mahal_C7_mediane": 4.021369380461804,
+        "d_mahal_C8_mediane": 1.643345344716162,
+        "decalage_global_mahal_median": 2.4956879044143703,
+        "ratio_cisaillement_mahal_median": 0.8258138121863206
+      },
+      "lin_bruit_rose": {
+        "nature": "lineaire_stationnaire",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 87,
+        "k_c8_mahal": 4,
+        "taux_decrochage_C7_mahal_loo": 0.87,
+        "ic95_wilson_C7": [
+          0.7901964855992357,
+          0.9224283257275948
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.04,
+        "ic95_wilson_C8": [
+          0.01566330399154762,
+          0.0983707143588792
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.06,
+        "d_mahal_C7_mediane": 3.486731355196102,
+        "d_mahal_C8_mediane": 1.4264821583061376,
+        "decalage_global_mahal_median": 1.7529826023811477,
+        "ratio_cisaillement_mahal_median": 0.8734738843176508
+      },
+      "lin_fBm_H05_nonstat": {
+        "nature": "lineaire_non_stationnaire",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 100,
+        "k_c8_mahal": 57,
+        "taux_decrochage_C7_mahal_loo": 1.0,
+        "ic95_wilson_C7": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.57,
+        "ic95_wilson_C8": [
+          0.47215389549212305,
+          0.6626670147588988
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.82,
+        "d_mahal_C7_mediane": 4.634152873342067,
+        "d_mahal_C8_mediane": 2.948453347798643,
+        "decalage_global_mahal_median": 3.6723643687668854,
+        "ratio_cisaillement_mahal_median": 0.7315545980450401
+      },
+      "nonlin_logistique_r4": {
+        "nature": "non_lineaire_deterministe",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 30,
+        "k_c8_mahal": 100,
+        "taux_decrochage_C7_mahal_loo": 0.3,
+        "ic95_wilson_C7": [
+          0.2189488529493276,
+          0.3958485463334666
+        ],
+        "taux_decrochage_C8_mahal_loo": 1.0,
+        "ic95_wilson_C8": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 1.0,
+        "d_mahal_C7_mediane": 2.888140415252951,
+        "d_mahal_C8_mediane": 4.302681102110148,
+        "decalage_global_mahal_median": 2.0973945834220227,
+        "ratio_cisaillement_mahal_median": 0.9148249386394804
+      },
+      "nonlin_henon": {
+        "nature": "non_lineaire_deterministe",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 100,
+        "k_c8_mahal": 100,
+        "taux_decrochage_C7_mahal_loo": 1.0,
+        "ic95_wilson_C7": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C8_mahal_loo": 1.0,
+        "ic95_wilson_C8": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 1.0,
+        "d_mahal_C7_mediane": 4.012203861372847,
+        "d_mahal_C8_mediane": 4.21968461855136,
+        "decalage_global_mahal_median": 2.3417646508826344,
+        "ratio_cisaillement_mahal_median": 0.9137352846503195
+      },
+      "nonlin_phase_cubique": {
+        "nature": "non_lineaire_deterministe",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 100,
+        "k_c8_mahal": 27,
+        "taux_decrochage_C7_mahal_loo": 1.0,
+        "ic95_wilson_C7": [
+          0.9630065017930143,
+          1.0
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.27,
+        "ic95_wilson_C8": [
+          0.1926958414957634,
+          0.36432116767944994
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.45,
+        "d_mahal_C7_mediane": 4.0714995023550555,
+        "d_mahal_C8_mediane": 2.6127829169940586,
+        "decalage_global_mahal_median": 3.925607989020094,
+        "ratio_cisaillement_mahal_median": 0.5874487242266213
+      },
+      "nonlin_stoch_GARCH11": {
+        "nature": "non_lineaire_stochastique",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 39,
+        "k_c8_mahal": 53,
+        "taux_decrochage_C7_mahal_loo": 0.39,
+        "ic95_wilson_C7": [
+          0.3001687400639441,
+          0.4879698295415926
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.53,
+        "ic95_wilson_C8": [
+          0.4328885697009936,
+          0.6248918204065872
+        ],
+        "taux_decrochage_C7_sidak_z": 0.51,
+        "taux_decrochage_C8_sidak_z": 0.68,
+        "d_mahal_C7_mediane": 2.9179212175466205,
+        "d_mahal_C8_mediane": 2.9051131706384226,
+        "decalage_global_mahal_median": 1.0084556178716937,
+        "ratio_cisaillement_mahal_median": 0.9700384477445293
+      },
+      "nonlin_stoch_SETAR": {
+        "nature": "non_lineaire_stochastique",
+        "n_replicates": 100,
+        "n_eval_c7": 100,
+        "n_eval_c8": 100,
+        "k_c7_mahal": 86,
+        "k_c8_mahal": 15,
+        "taux_decrochage_C7_mahal_loo": 0.86,
+        "ic95_wilson_C7": [
+          0.7786281178903616,
+          0.9147365634006086
+        ],
+        "taux_decrochage_C8_mahal_loo": 0.15,
+        "ic95_wilson_C8": [
+          0.09305985283656631,
+          0.23283559590832364
+        ],
+        "taux_decrochage_C7_sidak_z": 1.0,
+        "taux_decrochage_C8_sidak_z": 0.1,
+        "d_mahal_C7_mediane": 3.3940514375650865,
+        "d_mahal_C8_mediane": 1.7525170668676844,
+        "decalage_global_mahal_median": 2.030193382202976,
+        "ratio_cisaillement_mahal_median": 0.8581653684167645
+      }
+    }
+  },
+  "note": "Comparaison appariée sur les mêmes trajectoires et les mêmes tirages nuls C7/C8 entre les 6 représentants canoniques stricts et l'ajout du champ de volatilité C6_vol = lag1(|x - x_bar|) dans C8. Valide uniquement sur les familles testées, aucune universalité revendiquée."
+}
