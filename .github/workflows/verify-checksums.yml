@@ -18,6 +18,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install minimal runtime deps for Monolithe --verify
+        run: python3 -m pip install --upgrade pip && pip install numpy scipy
+
       - name: Verify SHA256SUMS.txt strictly (zero-tolerance)
         run: sha256sum -c SHA256SUMS.txt
 
