@@ -1,0 +1,2 @@
+Note: SHA256SUMS.txt from original archive is preserved in the local ZIP.
+See the full archive for complete checksums of all monolithe versions and notes.
